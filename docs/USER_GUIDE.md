@@ -100,7 +100,7 @@ Every file committed to this repo, what it is, and when to use it.
 | `arccos/__init__.py` | Re-exports `load_arccos` and `ArccosData`. | Convenience. |
 | `notebooks/Arccos_Course_Analysis.ipynb` | The four-section course analysis: SG by category, per-club on-course carries, course-management decisions, practice priorities. Generated from `scripts/build_notebook.py`. | Open after each Arccos sync to see updated trends. |
 | `scripts/build_notebook.py` | Source of truth for the Arccos notebook. Plain Python (diff-friendly); regenerates the .ipynb on demand. | Edit this, not the notebook, when adding/modifying analyses. |
-| `arccos/diagnostics.py` | Targeted analytical helpers: 125-150 yd approach deep-dive, putt make-% by distance, lie-penalty matrix, Twin Oaks hole-by-hole. Imported by the diagnostics notebook. | Import directly if you want to slice the data yourself. |
+| `arccos/diagnostics.py` | Targeted analytical helpers: 125-150 yd approach deep-dive, putt make-% by distance, lie-penalty matrix, Twin Oaks hole-by-hole, range vs course, approach-miss direction + club-choice/strike split (`green_miss_direction`, `approach_depth`). Imported by the diagnostics notebook. | Import directly if you want to slice the data yourself. |
 | `notebooks/Arccos_Targeted_Diagnostics.ipynb` | Deep-dive notebook focused on the four highest-stroke-ROI questions. Generated from `scripts/build_diagnostics_notebook.py`. See [§11](#11-targeted-diagnostics-notebook). | Open when you want to decide what specifically to practice. |
 | `scripts/build_diagnostics_notebook.py` | Source of truth for the diagnostics notebook. | Edit this, not the notebook, when modifying the deep-dives. |
 | `arccos/scoring_method.py` | Will Robins Scoring Method Level 1 analysis module. Per-hole metrics: `in_play`, `strokes_to_zone`, `strokes_in_zone`, `zone_reached_in_reg`, `down_in_3`, `bogey_ceiling_met`, `blow_up`. Functions: `select_last_n_rounds`, `compute_hole_metrics`, `format_scorecard_df`, `aggregate_summary`, `score_if_bogey_ceiling_held`, `derive_practice_priorities`. See [§12](#12-scoring-method-level-1-workflow). | Import directly to script your own L1 slice, or run through the notebook. |
@@ -246,7 +246,13 @@ analysis.
    that file as before, so `handicap_history.csv` and the `*_hcp` columns fill in
    again.
 
-If you ever `git pull` the upstream tool, reapply patches 1, 2, 4, 5 & 6 or open a PR.
+7. **`is_half_swing` was 1 on every shot** (fixed 2026-12-01). Arccos sends
+   `isHalfSwing` as the string `"T"`/`"F"`, and the puller tested truthiness,
+   so `"F"` became 1. It now checks `== "T"`. After the fix every shot is 0:
+   Arccos doesn't flag partial swings for this account, so use start
+   distance (e.g. ≥ 50 yd) as the full-swing filter instead.
+
+If you ever `git pull` the upstream tool, reapply patches 1, 2, 4, 5, 6 & 7 or open a PR.
 
 ### After every round
 
@@ -374,7 +380,7 @@ One row per shot. Key columns:
 | `start_dist_to_pin_yd`, `end_dist_to_pin_yd` | float | Pin distance before/after the shot |
 | `start_lat`, `start_lng`, `end_lat`, `end_lng` | float | GPS (only present if `--include-gps`) |
 | `start_alt`, `end_alt` | float | Elevation (GPS-dependent) |
-| `is_half_swing` | 0/1 | Was this a partial swing? |
+| `is_half_swing` | 0/1 | Arccos' partial-swing flag. Always 0 for this account (Arccos never sets it); before puller patch 7 it was wrongly always 1. Don't filter on it. |
 | `lie_approx` | str | Approximate lie (tee/fairway/rough/sand/green) |
 | `is_tee`, `is_putt` | 0/1 | Tee shot? Putt? |
 | `penalties` | int | Penalty strokes on this shot |
@@ -739,6 +745,36 @@ Current findings:
 - Arccos total median 113 yd, std 45 yd (much wider — course conditions add variability)
 - Estimated course carry ≈ 106 yd → 16-yard on-course penalty vs range
 - GC3 offline median −7 yd (left bias), p20 −19 yd (significant pull misses possible)
+
+### §6 — Approach misses (short / long / left / right)
+
+Functions: `green_miss_direction(data)` and `approach_depth(data)`.
+
+- **Arccos counts:** shares of missed greens by side, from the per-round
+  `green_miss_*` loader columns. Shown overall, for the last 10 rounds vs
+  earlier, and per course.
+- **Per-shot GPS:** each approach's end point is projected onto the
+  start→pin line, giving *depth* (+ long / − short of the pin) and
+  *lateral* (+ right / − left). Only approaches from ≥ 50 yd with the pin
+  within Smart Distance + 10 yd count, which excludes layups. Checked against
+  the Arccos counts: 67/9/13/11 % short/long/left/right from GPS vs
+  68/6/13/13 from Arccos.
+- **Split per club:** depth = *club choice* (Smart Distance − yardage) +
+  *strike* (distance travelled − Smart Distance). Not available for wedges,
+  because three wedges share one Arccos label.
+
+Current findings (63 rounds, 729 go-for-green approaches):
+- 68% of missed greens are short and only 6% long; 74% short over the last
+  10 rounds.
+- Median club choice **+5.9 yd** (you pick enough club by Smart Distance);
+  median strike **−16.9 yd** (approaches don't travel the Smart Distance).
+  Holds for any filter margin from +0 to +30 yd, and from the tee on par 3s
+  (−12 yd).
+- Plays-as yardages on approach: 5i 129, 6i 127, 7i 119, 8i 112, 9i 99,
+  PW 92, Hybrid 136, 3H 145. The 5i and 6i finish only 2 yd apart on course.
+- **Action:** club approaches by the plays-as number, not Smart Distance.
+  The gap grows with distance: 63–64% of approaches inside 125 yd finish short,
+  rising to 83–87% from 150–200 yd.
 
 ### How to re-run
 

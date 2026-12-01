@@ -88,4 +88,5 @@ Diagnostic (30-round window): 14% zone-in-reg on par-4s, 21% on par-5s. Par-3s a
 - [x] Loader: archive backfill for `*_hcp`, `handicap_current` from tour_summary, new per-round fields (`rd_*_hcp`, `green_miss_*`, `tracking_hardware`, `watch_shot_detection`)
 - [x] USER_GUIDE §4 patches 4–5, §6.1 new columns + handicap section
 - [x] Rolling handicap history rebuilt: puller snapshots tour_summary per sync; `scripts/archive_arccos_handicaps.py` copies to `data/arccos_archive/`
-- [ ] Use `green_miss_*` in the approach diagnostics (68% of missed greens are short over 63 rounds)
+- [x] Approach-miss diagnostics (§6 of Targeted Diagnostics): `green_miss_direction` + `approach_depth`; club choice +5.9 yd, strike −16.9 yd
+- [x] Puller: fixed `is_half_swing` ("F" was read as 1)

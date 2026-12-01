@@ -27,6 +27,16 @@ Four functions, one per analysis the Targeted_Diagnostics notebook drives:
       Defines "best shots" as solid-contact shots (smash ≥ floor) and
       compares their p80 carry to Arccos on-course median/p80.
 
+  green_miss_direction(data, recent_n=10)
+      Arccos' own missed-green side shares (short/long/left/right): overall,
+      recent vs earlier, and per course.
+
+  approach_depth(data, min_start_yd=50, reach_margin_yd=10)
+      Per-shot GPS depth (short/long of pin) and lateral error for approaches
+      going for the green, by club / distance band / lie. Splits each miss
+      into club choice (Smart Distance vs yardage) and strike (distance
+      travelled vs Smart Distance).
+
 All functions return DataFrames sized for direct display in a notebook.
 Plotting is left to the caller so the diagnostics module stays render-free.
 """
@@ -36,6 +46,7 @@ import glob
 import re
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 # arccos/diagnostics.py -> repo root is two levels up.
@@ -476,3 +487,147 @@ def twin_oaks_hole_heatmap(data, course_name: str = "Twin Oaks GC") -> pd.DataFr
     # Composite nemesis score: average of the two ranks (lower = worse hole).
     summary["nemesis_rank"] = ((summary["avg_rank"] + summary["double_rank"]) / 2).rank(method="min").astype(int)
     return summary
+
+
+# ── Approach misses: short / long / left / right ────────────────────────────
+_YD_PER_M = 1.0936133
+_MISS_SIDES = ["short", "long", "left", "right"]
+APPROACH_BANDS = [50, 75, 100, 125, 150, 175, 200, 999]
+APPROACH_BAND_LABELS = ["50-75", "75-100", "100-125", "125-150",
+                        "150-175", "175-200", "200+"]
+
+
+def green_miss_direction(data, recent_n: int = 10) -> pd.DataFrame:
+    """Arccos' own missed-green side counts (round_dash approach.gir *Raw).
+
+    Rows: all rounds, the last `recent_n`, the rounds before those, then each
+    course with >= 3 rounds. Side columns are % of missed greens.
+    """
+    r = data.rounds.sort_values("date")
+    cols = [f"green_miss_{side}" for side in _MISS_SIDES]
+
+    def row(sub: pd.DataFrame) -> dict:
+        t = sub[cols].sum()
+        n = int(t.sum())
+        out = {"rounds": len(sub), "missed_greens": n}
+        out.update({f"{side} %": round(100 * t[f"green_miss_{side}"] / n) if n else None
+                    for side in _MISS_SIDES})
+        return out
+
+    rows = {"All rounds": row(r),
+            f"Last {recent_n}": row(r.tail(recent_n)),
+            f"Before last {recent_n}": row(r.iloc[:-recent_n])}
+    for course, sub in r.groupby("course"):
+        if len(sub) >= 3:
+            rows[course] = row(sub)
+    return pd.DataFrame.from_dict(rows, orient="index")
+
+
+def approach_depth(data, min_start_yd: float = 50, reach_margin_yd: float = 10,
+                   min_shots: int = 10) -> dict:
+    """Where approach shots finish relative to the pin, from shot GPS.
+
+    depth_yd    past (+) or short (-) of the pin, along the start->pin line
+    lateral_yd  right (+) or left (-) of that line
+
+    Keeps approaches from >= min_start_yd where the pin was within the club's
+    Smart Distance + reach_margin_yd (going for the green, not laying up).
+    For clubs with a unique Smart Distance, depth splits exactly into
+      club_choice = smart_distance - distance to pin
+      strike      = distance travelled toward the pin - smart_distance
+    The three wedges share the "Wedge" label, so they get depth only.
+    """
+    s = data.shots_in_bag()
+    s = s[(s["category_approx"] == "approach")
+          & (s["start_dist_to_pin_yd"] >= min_start_yd)]
+    s = s.merge(data.holes[["round_id", "hole_id", "pin_lat", "pin_lng"]],
+                on=["round_id", "hole_id"])
+    s = s.dropna(subset=["start_lat", "start_lng", "end_lat", "end_lng",
+                         "pin_lat", "pin_lng"]).copy()
+
+    # Flat local frame centred on the pin, in yards (fine at hole scale).
+    k = np.cos(np.radians(s["pin_lat"]))
+
+    def xy(lat, lng):
+        return ((lng - s["pin_lng"]) * 111_320 * k * _YD_PER_M,
+                (lat - s["pin_lat"]) * 110_540 * _YD_PER_M)
+
+    sx, sy = xy(s["start_lat"], s["start_lng"])
+    ex, ey = xy(s["end_lat"], s["end_lng"])
+    dist = np.hypot(sx, sy)
+    ux, uy = -sx / dist, -sy / dist                 # unit vector start -> pin
+    s["depth_yd"] = ex * ux + ey * uy
+    s["lateral_yd"] = ex * uy - ey * ux
+
+    bag = data.paired_bag
+    labels = bag.drop_duplicates("shots_csv_label").set_index("shots_csv_label")["label"]
+    unique_sd = (bag[~bag["shots_csv_label"].duplicated(keep=False)]
+                 .set_index("shots_csv_label")["smart_distance_yd"])
+    reach = bag.groupby("shots_csv_label")["smart_distance_yd"].max()
+    candidates = s
+    s = s[s["start_dist_to_pin_yd"] <= s["club"].map(reach) + reach_margin_yd].copy()
+
+    s["display_club"] = s["club"].map(labels).fillna(s["club"])
+    s["smart_distance_yd"] = s["club"].map(unique_sd)
+    s["travel_yd"] = s["start_dist_to_pin_yd"] + s["depth_yd"]
+    s["club_choice_yd"] = s["smart_distance_yd"] - s["start_dist_to_pin_yd"]
+    s["strike_yd"] = s["travel_yd"] - s["smart_distance_yd"]
+    s["band"] = pd.cut(s["start_dist_to_pin_yd"], APPROACH_BANDS,
+                       labels=APPROACH_BAND_LABELS, right=False)
+
+    def pct_short(x):
+        return round(100 * (x < 0).mean())
+
+    by_club = (s.groupby("display_club")
+               .agg(shots=("depth_yd", "size"),
+                    smart_distance_yd=("smart_distance_yd", "first"),
+                    plays_as_yd=("travel_yd", "median"),
+                    median_depth_yd=("depth_yd", "median"),
+                    pct_short=("depth_yd", pct_short),
+                    club_choice_yd=("club_choice_yd", "median"),
+                    strike_yd=("strike_yd", "median"),
+                    median_lateral_yd=("lateral_yd", "median")))
+    by_club = (by_club[by_club["shots"] >= min_shots]
+               .round(1)
+               .sort_values("smart_distance_yd", ascending=False, na_position="last"))
+    by_club.loc[by_club["smart_distance_yd"].isna(), "plays_as_yd"] = np.nan
+
+    by_band = (s.groupby("band", observed=True)
+               .agg(shots=("depth_yd", "size"),
+                    median_depth_yd=("depth_yd", "median"),
+                    pct_short=("depth_yd", pct_short),
+                    median_lateral_yd=("lateral_yd", "median"),
+                    median_proximity_yd=("end_dist_to_pin_yd", "median"))
+               .round(1))
+
+    by_lie = (s.dropna(subset=["strike_yd"]).groupby("lie_approx")
+              .agg(shots=("strike_yd", "size"),
+                   strike_yd=("strike_yd", "median"),
+                   pct_short=("depth_yd", pct_short))
+              .round(1).sort_values("shots", ascending=False))
+
+    # Cross-check the geometry: classify every approach (layups included, as
+    # Arccos counts every missed green) that finished > 12 yd from the pin by
+    # its dominant miss axis, and compare with Arccos' own per-round counts.
+    far = candidates[candidates["end_dist_to_pin_yd"] > 12]
+    side = np.where(far["depth_yd"].abs() >= far["lateral_yd"].abs(),
+                    np.where(far["depth_yd"] < 0, "short", "long"),
+                    np.where(far["lateral_yd"] < 0, "left", "right"))
+    gps = pd.Series(side).value_counts(normalize=True).reindex(_MISS_SIDES, fill_value=0)
+    arc = green_miss_direction(data).loc["All rounds", [f"{x} %" for x in _MISS_SIDES]]
+    validation = pd.DataFrame({"GPS, this analysis %": (100 * gps).round().values,
+                               "Arccos green misses %": arc.values}, index=_MISS_SIDES)
+
+    return {
+        "shots": s,
+        "by_club": by_club,
+        "by_band": by_band,
+        "by_lie": by_lie,
+        "validation": validation,
+        "n_total": len(s),
+        "n_layups_excluded": len(candidates) - len(s),
+        "median_depth_yd": round(s["depth_yd"].median(), 1),
+        "pct_short": pct_short(s["depth_yd"]),
+        "median_club_choice_yd": round(s["club_choice_yd"].median(), 1),
+        "median_strike_yd": round(s["strike_yd"].median(), 1),
+    }

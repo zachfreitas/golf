@@ -11,6 +11,8 @@ Four sections:
   A2. Putt make-% by distance (vs PGA Tour benchmark)
   A3. Lie-penalty matrix (what missing the fairway costs per club)
   C1. Twin Oaks hole-by-hole heat map (your home course)
+  §5. GC3 range vs Arccos course 7-iron comparison
+  §6. Approach misses: short/long/left/right + club choice vs strike
 """
 from __future__ import annotations
 
@@ -47,6 +49,10 @@ Arccos Course Analysis notebook:
 4. **Twin Oaks hole-by-hole** — your home course (≥30 rounds). Identifies
    nemesis holes that need pre-round mental prep + scoring-opportunity holes
    that you should be more aggressive on.
+5. **Range vs course 7-iron** — GC3 launch-monitor distribution against
+   on-course shots.
+6. **Approach misses** — which side you miss greens on, and whether short
+   misses come from club choice or from how far the ball actually goes.
 """),
 
     code(r"""
@@ -357,6 +363,110 @@ misses on dogleg holes.
 **Caveat.** GC3 sessions only have 7-iron right now. Adding more clubs
 to the GC3 captures (driver, wedges) would let this section expand to a
 true per-club range-vs-course comparison.
+"""),
+
+    md(r"""
+## 6. Approach misses — short, long, left or right?
+
+Two views of the same question:
+
+1. **Arccos' own counts.** Arccos classifies each missed green as short,
+   long, left or right. It only gives per-round totals, so it can't say
+   which club missed or by how much.
+2. **Per-shot GPS.** Every approach's end point is projected onto the line
+   from where it was hit to the pin. *Depth* = yards past (+) or short (−)
+   of the pin; *lateral* = right (+) or left (−) of that line. Only shots
+   **going for the green** count: from ≥ 50 yd, with the pin within the
+   club's Smart Distance + 10 yd. That excludes layups.
+
+For each club, depth splits exactly into two parts:
+
+- **Club choice** = Smart Distance − yardage. Positive means you picked a club
+  whose typical distance covers the yardage.
+- **Strike** = distance actually travelled − Smart Distance. Negative means
+  the ball went less far than the club's typical number.
+
+If misses are short because of club choice, take more club. If they're short
+because of strike, Smart Distance overstates your approach distance: plan
+with the **plays-as** number instead (the median distance travelled on
+approaches).
+"""),
+
+    code(r"""
+gm = dx.green_miss_direction(data)
+gm
+"""),
+
+    code(r"""
+ad = dx.approach_depth(data)
+print(f"Approaches going for the green: {ad['n_total']}  "
+      f"(layups excluded: {ad['n_layups_excluded']})")
+print(f"Median finish: {ad['median_depth_yd']:+.1f} yd vs the pin; "
+      f"{ad['pct_short']}% short of it")
+print(f"Median club choice: {ad['median_club_choice_yd']:+.1f} yd   |   "
+      f"median strike: {ad['median_strike_yd']:+.1f} yd")
+print("\nCross-check: GPS miss sides vs Arccos' own counts")
+print(ad["validation"].to_string())
+"""),
+
+    code(r"""
+print("--- By CLUB (club choice + strike = median depth, per shot) ---")
+ad["by_club"]
+"""),
+
+    code(r"""
+print("--- By START DISTANCE ---")
+ad["by_band"]
+"""),
+
+    code(r"""
+print("--- Strike by LIE (Smart Distance clubs only) ---")
+ad["by_lie"]
+"""),
+
+    code(r"""
+# Smart Distance vs how far each club actually travels on approaches.
+bc = ad["by_club"].dropna(subset=["smart_distance_yd"]).iloc[::-1]
+INK, INK2, RULE = "#191919", "#666666", "#c4c4c4"
+SD_C, PLAY_C = "#257de0", "#f47230"           # categorical slots 1 + 2
+
+fig, ax = plt.subplots(figsize=(10, 4.8))
+y = np.arange(len(bc))
+ax.hlines(y, bc["plays_as_yd"], bc["smart_distance_yd"], color=RULE, linewidth=2, zorder=1)
+ax.scatter(bc["smart_distance_yd"], y, s=70, color=SD_C, edgecolor="white",
+           linewidth=2, zorder=3, label="Smart Distance (what you club by)")
+ax.scatter(bc["plays_as_yd"], y, s=70, color=PLAY_C, edgecolor="white",
+           linewidth=2, zorder=3, label="Plays as (median on approaches)")
+for yi, (pa, sd, n) in enumerate(zip(bc["plays_as_yd"], bc["smart_distance_yd"], bc["shots"])):
+    ax.text(pa - 2, yi, f"{pa:.0f}", ha="right", va="center", fontsize=9, color=INK)
+    ax.text(sd + 2, yi, f"{sd:.0f}  (n={n})", ha="left", va="center", fontsize=9, color=INK2)
+ax.set_yticks(y, bc.index.astype(str), color=INK)
+ax.set_xlabel("Yards", color=INK2)
+ax.set_title("Approach distance: Smart Distance vs what actually happens", color=INK, loc="left")
+ax.grid(axis="y", visible=False)
+for side in ("top", "right", "left"):
+    ax.spines[side].set_visible(False)
+ax.tick_params(colors=INK2, length=0)
+ax.legend(loc="lower right", frameon=False)
+ax.set_xlim(bc["plays_as_yd"].min() - 20, bc["smart_distance_yd"].max() + 30)
+plt.tight_layout(); plt.show()
+"""),
+
+    md(r"""
+**How to read it.**
+
+- **Club choice positive, strike negative:** you pick the right club *by
+  Smart Distance*, but approaches don't travel that far. Some of the gap is
+  roll: Smart Distance includes fairway roll-out that a shot into a green
+  doesn't get. The `tee` row in the lie table (par-3 tee shots) shows the
+  gap even from a perfect lie at a known yardage.
+- **The fix is a yardage change, not a swing change:** pick approach clubs
+  by the orange *plays as* number. The longer the club, the bigger the gap,
+  which is why misses get shorter (and more frequent) from 150+ yd.
+- **Medians include mishits**, which is the point: the plays-as number is
+  what half your real approaches reach.
+- **Wedges** share one Arccos label across three clubs, so they only get a
+  depth figure, not a club-choice/strike split.
 """),
 ]
 
