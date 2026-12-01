@@ -25,6 +25,9 @@ import pandas as pd
 
 DEFAULT_STORE = Path(os.environ.get("GOLF_STORE") or "~/golf-data").expanduser()
 
+# Snapshots of data Arccos no longer serves (e.g. the retired handicap history).
+ARCHIVE_DIR = Path(__file__).resolve().parent.parent / "data" / "arccos_archive"
+
 # Puller's clubType -> label map (verbatim from ingest/pull_arccos.py:CLUBTYPE).
 # This is what actually appears in shots.csv `club` column. The puller emits
 # `f"Club {ct}"` for any clubType it can't name, which is why your 3-hybrid
@@ -68,8 +71,9 @@ class ArccosData:
     shots: pd.DataFrame
     clubs: pd.DataFrame       # puller's clubs.csv — MIXES paired + unpaired
     paired_bag: pd.DataFrame  # authoritative current bag from clubs_v6.json
-    handicaps: pd.DataFrame   # per-round drive/approach/chip/sand/putt hcp time series
-    courses: pd.DataFrame     # per-course slope/rating/lat-lng from courses/{id}.json
+    handicaps: pd.DataFrame   # rolling per-round category hcps (archive; ends 2026-10-24)
+    handicap_current: dict    # current category hcps from tour_summary.json
+    courses: pd.DataFrame    # per-course slope/rating/lat-lng from courses/{id}.json
     round_dash: dict          # round_id -> per-round dash detail (SG splits, pace, hole scores)
     store: Path
 
@@ -84,7 +88,9 @@ class ArccosData:
             f"  clubs.csv:   {len(self.clubs):>4d}  (paired + unpaired, mixed)\n"
             f"  paired bag:  {len(self.paired_bag):>4d}  "
             f"(authoritative — from clubs_v6.json)\n"
-            f"  handicaps:   {len(self.handicaps):>4d}  (per-round shot-type hcp series)\n"
+            f"  handicaps:   {len(self.handicaps):>4d}  (rolling per-round hcp; Arccos-served "
+            f"to 2026-10-24, per-sync snapshots after)\n"
+            f"  hcp now:     {self.handicap_current.get('user_hcp')}  (tour_summary.json)\n"
             f"  courses:     {len(self.courses):>4d}  (slope/rating from courses/*.json)\n"
             f"  round_dash:  {len(self.round_dash):>4d}  (per-round SG splits, pace, hole scores)"
         )
@@ -161,15 +167,93 @@ def _read_paired_bag(store_path: Path) -> pd.DataFrame:
     ).reset_index(drop=True)
 
 
+def _load_json(path: Path):
+    """Parse a JSON file; None if missing or unreadable."""
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+_HCP_FIELDS = {"roundId": "round_id", "userHcp": "user_hcp", "driveHcp": "drive_hcp",
+               "approachHcp": "approach_hcp", "chipHcp": "chip_hcp",
+               "sandHcp": "sand_hcp", "puttHcp": "putt_hcp"}
+
+
 def _read_handicaps(store_path: Path) -> pd.DataFrame:
-    """Read handicaps.json -> per-round handicap-by-shot-type time series."""
-    src = store_path / "_cache_raw" / "handicaps.json"
-    if not src.is_file():
-        return pd.DataFrame()
-    raw = json.loads(src.read_text(encoding="utf-8"))
-    rows = raw.get("handicaps", [])
-    if not rows:
-        return pd.DataFrame()
+    """Rolling per-round category handicaps (Arccos negative scale: -16.4 = 16.4).
+
+    Arccos retired /users/{u}/handicaps (HTTP 410) in Nov 2026. Rounds through
+    2026-10-24 come from the last Arccos-served copy; later rounds come from the
+    puller's per-sync tour_summary snapshots (gaps where a sync was skipped).
+    Sources, later wins per round: data/arccos_archive/handicaps_*.json, then
+    the store's handicaps.json.
+    """
+    sources = sorted(ARCHIVE_DIR.glob("handicaps_*.json"))
+    sources.append(store_path / "_cache_raw" / "handicaps.json")
+    rows = {}
+    for src in sources:
+        raw = _load_json(src)
+        if not isinstance(raw, dict):
+            continue
+        for h in raw.get("handicaps") or []:
+            rows[h.get("roundId")] = {new: h.get(old) for old, new in _HCP_FIELDS.items()}
+    return pd.DataFrame(list(rows.values()), columns=list(_HCP_FIELDS.values()))
+
+
+def _read_handicap_current(store_path: Path) -> dict:
+    """Current category handicaps from tour_summary.json (Arccos scale).
+
+    Replaces the retired /handicaps/latest endpoint; on 2026-10-26 both
+    returned identical values.
+    """
+    ts = _load_json(store_path / "_cache_raw" / "tour_summary.json")
+    if not isinstance(ts, dict):
+        return {}
+    spec = {"user_hcp": ("overall", "userHcp"), "drive_hcp": ("drive", "driveHcp"),
+            "approach_hcp": ("approach", "approachHcp"), "chip_hcp": ("chip", "chipHcp"),
+            "sand_hcp": ("sand", "sandHcp"), "putt_hcp": ("putt", "puttHcp")}
+    return {k: (ts.get(sec) or {}).get(f) for k, (sec, f) in spec.items()}
+
+
+def _read_round_extras(store_path: Path, round_dash: dict) -> pd.DataFrame:
+    """Per-round fields the puller ignores, read from the raw cache.
+
+    rd_overall_hcp, rd_{drive,approach,short,putt}_hcp
+        SINGLE-ROUND handicaps (how that round alone rated; Arccos scale,
+        integers, no sand split). Not the rolling index in user_hcp etc.
+    green_hit, green_miss_{left,right,short,long}
+        Arccos' GIR count + which side each missed green was missed on.
+    tracking_hardware, watch_shot_detection
+        Device that recorded the round; whether an Apple Watch detected shots.
+    """
+    dash = _load_json(store_path / "_cache_raw" / "dashboard.json")
+    if not isinstance(dash, dict):
+        dash = {}
+    overall_hcp = {t.get("roundId"): t.get("handicap")
+                   for t in (dash.get("overall") or {}).get("trendAnalysis") or []}
+
+    rows = []
+    for rid, d in round_dash.items():
+        if not isinstance(d, dict):
+            continue
+        gir = (d.get("approach") or {}).get("gir") or {}
+        an = _load_json(store_path / "_cache_raw" / "rounds" / f"{rid}_analytics.json")
+        an = an if isinstance(an, dict) else {}
+        ext = an.get("externalDevices")
+        rows.append({
+            "round_id": rid,
+            "rd_overall_hcp": overall_hcp.get(rid),
+            **{f"rd_{name}_hcp": (d.get(sec) or {}).get("handicap")
+               for name, sec in [("drive", "driving"), ("approach", "approach"),
+                                 ("short", "short"), ("putt", "putting")]},
+            "green_hit": gir.get("girRaw"),
+            **{f"green_miss_{side}": gir.get(f"{side}Raw")
+               for side in ("left", "right", "short", "long")},
+            "tracking_hardware": an.get("hardware"),
+            "watch_shot_detection": (isinstance(ext, dict)
+                                     and ext.get("usedForShotDetection") == "T") if an else None,
+        })
     return pd.DataFrame(rows)
 
 
@@ -254,8 +338,20 @@ def load_arccos(store: str | Path | None = None) -> ArccosData:
     clubs = _read_csv(store_path / "clubs.csv")
     paired_bag = _read_paired_bag(store_path)
     handicaps = _read_handicaps(store_path)
+    handicap_current = _read_handicap_current(store_path)
     courses = _read_courses(store_path)
     round_dash = _read_round_dash(store_path)
+
+    if not rounds.empty:
+        extras = _read_round_extras(store_path, round_dash)
+        if not extras.empty:
+            rounds = rounds.merge(extras, on="round_id", how="left")
+        # The puller can no longer fill user_hcp..putt_hcp (endpoint retired);
+        # backfill from the archived rolling history.
+        hc = handicaps.set_index("round_id")
+        for col in hc.columns:
+            backfill = rounds["round_id"].map(hc[col])
+            rounds[col] = rounds[col].fillna(backfill) if col in rounds.columns else backfill
 
     # Numeric coercion on the columns we'll actually analyze. Silent — if
     # Arccos schema changes, we fail open (NaNs) instead of blowing up.
@@ -276,6 +372,7 @@ def load_arccos(store: str | Path | None = None) -> ArccosData:
 
     return ArccosData(rounds=rounds, holes=holes, shots=shots, clubs=clubs,
                       paired_bag=paired_bag, handicaps=handicaps,
+                      handicap_current=handicap_current,
                       courses=courses, round_dash=round_dash,
                       store=store_path)
 

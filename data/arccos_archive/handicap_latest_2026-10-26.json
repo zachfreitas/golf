@@ -1,0 +1,40 @@
+{
+  "userHcp": -17.1914,
+  "driveHcp": -25.0334,
+  "approachHcp": -26.9606,
+  "chipHcp": -17.7575,
+  "sandHcp": -7.97465,
+  "puttHcp": -12.8503,
+  "rounds": [
+    {
+      "roundId": 30164286
+    },
+    {
+      "roundId": 29471386
+    },
+    {
+      "roundId": 29359723
+    },
+    {
+      "roundId": 28508964
+    },
+    {
+      "roundId": 28388413
+    },
+    {
+      "roundId": 28134556
+    },
+    {
+      "roundId": 28014497
+    },
+    {
+      "roundId": 27641053
+    },
+    {
+      "roundId": 24657836
+    },
+    {
+      "roundId": 23377573
+    }
+  ]
+}

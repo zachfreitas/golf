@@ -81,3 +81,11 @@ Diagnostic (30-round window): 14% zone-in-reg on par-4s, 21% on par-5s. Par-3s a
 
 - [ ] Auto-pull Arccos via cron / Windows Task Scheduler after each round
 - [x] Side-by-side range vs course dispersion chart (7-iron only for now — `diagnostics.range_vs_course_7i()` + Targeted Diagnostics §5). Expanding to other clubs needs GC3 sessions for those clubs.
+
+## 2026-12-01 — Arccos API audit
+- [x] Confirmed `/handicaps`, `/handicaps/latest`, `/achievements` retired (HTTP 410); archived last good history to `data/arccos_archive/`
+- [x] Puller: `_save()` no longer writes `None` (stops null-poisoning the cache); retired endpoints dropped
+- [x] Loader: archive backfill for `*_hcp`, `handicap_current` from tour_summary, new per-round fields (`rd_*_hcp`, `green_miss_*`, `tracking_hardware`, `watch_shot_detection`)
+- [x] USER_GUIDE §4 patches 4–5, §6.1 new columns + handicap section
+- [x] Rolling handicap history rebuilt: puller snapshots tour_summary per sync; `scripts/archive_arccos_handicaps.py` copies to `data/arccos_archive/`
+- [ ] Use `green_miss_*` in the approach diagnostics (68% of missed greens are short over 63 rounds)

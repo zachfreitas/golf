@@ -1,0 +1,15 @@
+{
+  "handicaps": [
+    {
+      "roundId": 30429820,
+      "userHcp": -16.3678,
+      "driveHcp": -25.4325,
+      "approachHcp": -27.7247,
+      "chipHcp": -17.5718,
+      "sandHcp": -5.59374,
+      "puttHcp": -15.5475,
+      "source": "tour_summary",
+      "snapshotAt": "2026-12-01T19:26:22+00:00"
+    }
+  ]
+}

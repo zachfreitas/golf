@@ -106,6 +106,8 @@ Every file committed to this repo, what it is, and when to use it.
 | `arccos/scoring_method.py` | Will Robins Scoring Method Level 1 analysis module. Per-hole metrics: `in_play`, `strokes_to_zone`, `strokes_in_zone`, `zone_reached_in_reg`, `down_in_3`, `bogey_ceiling_met`, `blow_up`. Functions: `select_last_n_rounds`, `compute_hole_metrics`, `format_scorecard_df`, `aggregate_summary`, `score_if_bogey_ceiling_held`, `derive_practice_priorities`. See [§12](#12-scoring-method-level-1-workflow). | Import directly to script your own L1 slice, or run through the notebook. |
 | `notebooks/Scoring_Method_L1.ipynb` | Per-hole scorecards + aggregate dashboard + Robins-lens practice-priority read over the last N rounds. Also produces `outputs/scoring_method_L1.xlsx` as a side effect. Generated from `C:/tmp/build_l1_notebook.py` — regenerate the notebook by running that script. | Open after every Arccos sync to see the L1 read on your most recent play. Change `N` at the top of the setup cell to rescope the window. |
 | `outputs/scoring_method_L1.xlsx` | Excel workbook: Summary sheet + one printable per-round scorecard sheet per round in the lookback window. Color-coded Y/N cells for the four "did I meet the target" columns. | Print and mark up on the course, or reference during practice planning. |
+| `data/arccos_archive/` | Data Arccos no longer serves. `handicaps_2026-10-26.json` is the last Arccos-served rolling handicap history (50 rounds, through 2026-10-24). `handicaps_snapshots.json` holds the per-sync snapshots since then. The loader reads both automatically. | Never delete. Commit after each sync. Add a dated file here if another endpoint gets retired. |
+| `scripts/archive_arccos_handicaps.py` | Appends new handicap snapshots from `~/golf-data` into `data/arccos_archive/handicaps_snapshots.json`. Idempotent. | Run after every Arccos sync. |
 | `data/bag_inventory.csv` | Authoritative bag inventory — every club you own, with `in_bag` flag distinguishing carried vs bench, plus shaft / loft / lie / measured carry / measured swing speed / data source. | Update when you add/swap a club; cross-check against Arccos `paired_bag` to confirm sensor pairings. |
 
 ### Project housekeeping
@@ -224,7 +226,27 @@ analysis.
    in `paired_bag`. When joining `paired_bag` to `shots.csv`, use
    `shots_csv_label` for matching and `label` for display.
 
-If you ever `git pull` the upstream tool, reapply patches 1 & 2 or open a PR.
+4. **Failed fetches overwrote good cache with `null`** (patched 2026-12-01).
+   `api_get(..., soft=True)` returns `None` on any HTTP error and `_save()`
+   wrote it, which clobbered good account-level files. For a new round it also
+   left a `null` file that later runs treated as "cached", so the round was
+   never refetched. Fix: `_save()` now returns early when the payload is
+   `None`.
+
+5. **Retired endpoints removed** (2026-12-01). Arccos returns HTTP 410 "This
+   endpoint has been retired" for `/users/{u}/handicaps`,
+   `/handicaps/latest` and `/achievements`. They're dropped from the fetch
+   loop; see [Handicap data after the Arccos retirement](#handicap-data-after-the-arccos-retirement).
+
+6. **Handicap history rebuilt locally** (2026-12-01). `_snapshot_handicap()`
+   runs after the round list is fetched. It keys this sync's `tour_summary`
+   category handicaps to the newest finished round and prepends that row to
+   `_cache_raw/handicaps.json`. It never replaces an existing row, and it skips
+   the snapshot if `tour_summary` failed to fetch this run. The build step reads
+   that file as before, so `handicap_history.csv` and the `*_hcp` columns fill in
+   again.
+
+If you ever `git pull` the upstream tool, reapply patches 1, 2, 4, 5 & 6 or open a PR.
 
 ### After every round
 
@@ -244,6 +266,7 @@ Then in this repo:
 
 ```bash
 cd <path-to>/Golf_Analysis
+python scripts/archive_arccos_handicaps.py                      # keep rebuilt handicap history in git
 python scripts/build_notebook.py                                # regenerate the notebook source
 jupyter nbconvert --to notebook --execute --inplace \
         notebooks/Arccos_Course_Analysis.ipynb                  # rerun all cells with new data
@@ -308,8 +331,35 @@ One row per round. Key columns used in the notebook:
 | `avg_drive_yd`, `longest_drive_yd`, `avg_approach_proximity_yd` | float | Driving + approach quality |
 | `sg_off_tee_arccos`, `sg_approach_arccos`, `sg_short_arccos`, `sg_putting_arccos`, `sg_total_arccos` | float | **Measured SG vs scratch — the authoritative category numbers.** |
 | `sg_off_tee_broadie` … `sg_total_broadie` | float | Independent reconstruction from Broadie tables. Use only for cross-checking. |
-| `user_hcp`, `drive_hcp`, `approach_hcp`, `chip_hcp`, `sand_hcp`, `putt_hcp` | float | Arccos's proprietary category handicaps. Note: negative scale, not USGA. |
+| `user_hcp`, `drive_hcp`, `approach_hcp`, `chip_hcp`, `sand_hcp`, `putt_hcp` | float | Arccos's **rolling** category handicaps as of each round. Negative scale, not USGA (−16.4 = 16.4). Arccos-served through 2026-10-24; after that, one snapshot per sync, so a round is missing if no sync ran before the next round (2026-11-06 and 11-12 are permanent gaps). The loader also backfills from `data/arccos_archive/`. |
 | `temp_f`, `wind_mph`, `wind_dir`, `weather` | float/str | Weather at tee-off time |
+
+**Added by `arccos/loader.py`** (read from the raw cache, not in the CSV):
+
+| Column | Type | Meaning |
+|---|---|---|
+| `rd_overall_hcp`, `rd_drive_hcp`, `rd_approach_hcp`, `rd_short_hcp`, `rd_putt_hcp` | float | **Single-round** handicaps: how that round alone rated. Coarse (integers, often −20/−30), no sand split. Source: `dashboard.json` trendAnalysis (overall, ~89% coverage) and `rounds/{id}_dash.json`. Not comparable to the rolling `*_hcp` columns. |
+| `green_hit`, `green_miss_left`, `green_miss_right`, `green_miss_short`, `green_miss_long` | int | Arccos' own GIR count and which side each missed green was missed on (`approach.gir.*Raw` in `_dash.json`). |
+| `tracking_hardware` | str | Phone/watch that recorded the round (e.g. "Apple Watch Ultra"). |
+| `watch_shot_detection` | bool | True if an Apple Watch did shot detection. Battery fields exist in `_analytics.json` but mix 0–1 and 0–100 units, so they're not surfaced. |
+
+### Handicap data after the Arccos retirement
+
+Arccos retired the per-round handicap history endpoint in Nov 2026 (HTTP 410).
+What's available now:
+
+| Need | Source | Loader field |
+|---|---|---|
+| Current category handicaps | `tour_summary.json` (matched the retired `/handicaps/latest` exactly on 2026-10-26) | `data.handicap_current` (dict) |
+| Rolling history through 2026-10-24 | `data/arccos_archive/handicaps_2026-10-26.json` (last good pull, 50 rounds) | `data.handicaps`, `rounds.*_hcp` |
+| Rolling history after that | Puller snapshot per sync (patch 6) → `~/golf-data/_cache_raw/handicaps.json` → `data/arccos_archive/handicaps_snapshots.json` via `scripts/archive_arccos_handicaps.py` | `data.handicaps`, `rounds.*_hcp` |
+| Per-round rating going forward | `rounds/{id}_dash.json` | `rounds.rd_*_hcp` |
+
+**Sync after every round.** A snapshot captures the handicap as of the newest
+round at sync time. If two rounds are played between syncs, the earlier one
+never gets a rolling value. The round list (`rounds_list.json`) also has
+`driveHcp`…`puttHcp` and `includedInLatestHandicap` per round. Those are
+single-round ratings capped at −30, not the rolling index.
 
 ### 6.2 `shots.csv` (Arccos)
 
@@ -578,7 +628,10 @@ pip install -r requirements.txt
 ```
 
 Raw Arccos data (`~/golf-data/`) is **not** backed up here — it's regenerated
-by re-syncing.
+by re-syncing. **One exception:** `_cache_raw/handicaps.json` is now built
+locally (see [Handicap data after the Arccos retirement](#handicap-data-after-the-arccos-retirement))
+and can't be re-downloaded. `scripts/archive_arccos_handicaps.py` copies its
+new rows into `data/arccos_archive/`; commit that after each sync.
 
 ### When something gets retired
 

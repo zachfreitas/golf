@@ -1,0 +1,454 @@
+{
+  "handicaps": [
+    {
+      "roundId": 30164286,
+      "userHcp": -17.1914,
+      "driveHcp": -25.0334,
+      "approachHcp": -26.9606,
+      "chipHcp": -17.7575,
+      "sandHcp": -7.97465,
+      "puttHcp": -12.8503
+    },
+    {
+      "roundId": 30083504,
+      "userHcp": -18.1083,
+      "driveHcp": -22.2554,
+      "approachHcp": -27.0625,
+      "chipHcp": -18.6771,
+      "sandHcp": -5.65641,
+      "puttHcp": -8.65761
+    },
+    {
+      "roundId": 29585566,
+      "userHcp": -18.1083,
+      "driveHcp": -22.2554,
+      "approachHcp": -27.0625,
+      "chipHcp": -18.6771,
+      "sandHcp": -5.65641,
+      "puttHcp": -8.65761
+    },
+    {
+      "roundId": 29471386,
+      "userHcp": -17.9738,
+      "driveHcp": -22.2554,
+      "approachHcp": -27.0625,
+      "chipHcp": -18.7013,
+      "sandHcp": -5.66851,
+      "puttHcp": -7.90035
+    },
+    {
+      "roundId": 29359723,
+      "userHcp": -18.5135,
+      "driveHcp": -22.2554,
+      "approachHcp": -26.7833,
+      "chipHcp": -19.3189,
+      "sandHcp": -5.59703,
+      "puttHcp": -8.2469
+    },
+    {
+      "roundId": 29005380,
+      "userHcp": -18.5326,
+      "driveHcp": -21.4716,
+      "approachHcp": -26.7833,
+      "chipHcp": -19.4465,
+      "sandHcp": -7.35875,
+      "puttHcp": -10.0879
+    },
+    {
+      "roundId": 28508964,
+      "userHcp": -16.3784,
+      "driveHcp": -22.4228,
+      "approachHcp": -20.0483,
+      "chipHcp": -23.3357,
+      "sandHcp": -7.10583,
+      "puttHcp": -9.06783
+    },
+    {
+      "roundId": 28388413,
+      "userHcp": -16.5179,
+      "driveHcp": -23.1886,
+      "approachHcp": -19.8839,
+      "chipHcp": -24.7259,
+      "sandHcp": -7.10583,
+      "puttHcp": -8.02414
+    },
+    {
+      "roundId": 28262575,
+      "userHcp": -16.5179,
+      "driveHcp": -21.2125,
+      "approachHcp": -20.0483,
+      "chipHcp": -24.7259,
+      "sandHcp": -7.10583,
+      "puttHcp": -8.02167
+    },
+    {
+      "roundId": 28134556,
+      "userHcp": -16.5179,
+      "driveHcp": -21.2125,
+      "approachHcp": -20.0483,
+      "chipHcp": -24.7259,
+      "sandHcp": -7.10583,
+      "puttHcp": -8.02167
+    },
+    {
+      "roundId": 28014497,
+      "userHcp": -16.5179,
+      "driveHcp": -21.7802,
+      "approachHcp": -19.8875,
+      "chipHcp": -22.1931,
+      "sandHcp": -8.37591,
+      "puttHcp": -9.28889
+    },
+    {
+      "roundId": 27641053,
+      "userHcp": -17.5411,
+      "driveHcp": -24.1874,
+      "approachHcp": -23.9456,
+      "chipHcp": -25.8783,
+      "sandHcp": -13.0883,
+      "puttHcp": -5.04148
+    },
+    {
+      "roundId": 27522960,
+      "userHcp": -17.7115,
+      "driveHcp": -21.9945,
+      "approachHcp": -24.1888,
+      "chipHcp": -25.9232,
+      "sandHcp": -13.4056,
+      "puttHcp": -7.1455
+    },
+    {
+      "roundId": 26668959,
+      "userHcp": -17.7115,
+      "driveHcp": -21.9945,
+      "approachHcp": -24.1888,
+      "chipHcp": -25.9232,
+      "sandHcp": -13.4056,
+      "puttHcp": -7.1455
+    },
+    {
+      "roundId": 24899655,
+      "userHcp": -17.7115,
+      "driveHcp": -21.9945,
+      "approachHcp": -24.1888,
+      "chipHcp": -25.9232,
+      "sandHcp": -13.4056,
+      "puttHcp": -7.1455
+    },
+    {
+      "roundId": 24780295,
+      "userHcp": -17.7115,
+      "driveHcp": -21.9945,
+      "approachHcp": -24.1888,
+      "chipHcp": -25.9232,
+      "sandHcp": -13.4056,
+      "puttHcp": -7.1455
+    },
+    {
+      "roundId": 24657836,
+      "userHcp": -17.7115,
+      "driveHcp": -21.9945,
+      "approachHcp": -24.1888,
+      "chipHcp": -25.9232,
+      "sandHcp": -13.4056,
+      "puttHcp": -7.1455
+    },
+    {
+      "roundId": 24281364,
+      "userHcp": -17.7115,
+      "driveHcp": -21.9945,
+      "approachHcp": -24.1888,
+      "chipHcp": -25.9232,
+      "sandHcp": -13.4056,
+      "puttHcp": -7.1455
+    },
+    {
+      "roundId": 23748775,
+      "userHcp": -17.7115,
+      "driveHcp": -21.9945,
+      "approachHcp": -24.1888,
+      "chipHcp": -25.9232,
+      "sandHcp": -13.4056,
+      "puttHcp": -7.1455
+    },
+    {
+      "roundId": 23377573,
+      "userHcp": -17.7115,
+      "driveHcp": -21.9945,
+      "approachHcp": -24.1888,
+      "chipHcp": -25.9232,
+      "sandHcp": -13.4056,
+      "puttHcp": -7.1455
+    },
+    {
+      "roundId": 23110791,
+      "userHcp": -18.0369,
+      "driveHcp": -21.9945,
+      "approachHcp": -22.9275,
+      "chipHcp": -25.6147,
+      "sandHcp": -12.0522,
+      "puttHcp": -8.93761
+    },
+    {
+      "roundId": 20828560,
+      "userHcp": -18.0369,
+      "driveHcp": -21.9945,
+      "approachHcp": -22.9275,
+      "chipHcp": -25.6147,
+      "sandHcp": -12.0522,
+      "puttHcp": -8.93761
+    },
+    {
+      "roundId": 20617885,
+      "userHcp": -18.8214,
+      "driveHcp": -23.9815,
+      "approachHcp": -21.7464,
+      "chipHcp": -25.6147,
+      "sandHcp": -11.9118,
+      "puttHcp": -11.9251
+    },
+    {
+      "roundId": 20577626,
+      "userHcp": -16.7258,
+      "driveHcp": -23.9415,
+      "approachHcp": -23.934,
+      "chipHcp": -24.6362,
+      "sandHcp": -15.7832,
+      "puttHcp": -9.21731
+    },
+    {
+      "roundId": 20497312,
+      "userHcp": -16.7258,
+      "driveHcp": -23.9415,
+      "approachHcp": -23.934,
+      "chipHcp": -24.6362,
+      "sandHcp": -15.7832,
+      "puttHcp": -9.21731
+    },
+    {
+      "roundId": 20378618,
+      "userHcp": -16.7258,
+      "driveHcp": -23.9415,
+      "approachHcp": -23.934,
+      "chipHcp": -24.6362,
+      "sandHcp": -15.7832,
+      "puttHcp": -9.21731
+    },
+    {
+      "roundId": 20257957,
+      "userHcp": -16.7258,
+      "driveHcp": -23.9415,
+      "approachHcp": -23.934,
+      "chipHcp": -24.6362,
+      "sandHcp": -15.7832,
+      "puttHcp": -9.21731
+    },
+    {
+      "roundId": 20014063,
+      "userHcp": -16.7258,
+      "driveHcp": -23.9415,
+      "approachHcp": -23.934,
+      "chipHcp": -24.6362,
+      "sandHcp": -15.7832,
+      "puttHcp": -9.21731
+    },
+    {
+      "roundId": 19886810,
+      "userHcp": -17.088,
+      "driveHcp": -24.2888,
+      "approachHcp": -24.817,
+      "chipHcp": -24.9437,
+      "sandHcp": -15.6463,
+      "puttHcp": -9.04524
+    },
+    {
+      "roundId": 19091146,
+      "userHcp": -17.526,
+      "driveHcp": -25.763,
+      "approachHcp": -25.23,
+      "chipHcp": -25.2178,
+      "sandHcp": -13.0543,
+      "puttHcp": -7.86662
+    },
+    {
+      "roundId": 19009362,
+      "userHcp": -17.526,
+      "driveHcp": -25.763,
+      "approachHcp": -25.23,
+      "chipHcp": -25.2178,
+      "sandHcp": -13.0543,
+      "puttHcp": -7.86662
+    },
+    {
+      "roundId": 18870374,
+      "userHcp": -17.5225,
+      "driveHcp": -25.512,
+      "approachHcp": -25.3687,
+      "chipHcp": -24.9497,
+      "sandHcp": -13.8833,
+      "puttHcp": -7.1768
+    },
+    {
+      "roundId": 18782811,
+      "userHcp": -18.2066,
+      "driveHcp": -26.1999,
+      "approachHcp": -25.4172,
+      "chipHcp": -22.6852,
+      "sandHcp": -16.3686,
+      "puttHcp": -8.40679
+    },
+    {
+      "roundId": 18620646,
+      "userHcp": -18.2066,
+      "driveHcp": -26.1999,
+      "approachHcp": -25.4172,
+      "chipHcp": -22.6852,
+      "sandHcp": -16.3686,
+      "puttHcp": -8.40679
+    },
+    {
+      "roundId": 18527069,
+      "userHcp": -18.2066,
+      "driveHcp": -26.1999,
+      "approachHcp": -25.4172,
+      "chipHcp": -22.6852,
+      "sandHcp": -16.3686,
+      "puttHcp": -8.40679
+    },
+    {
+      "roundId": 18432769,
+      "userHcp": -18.8165,
+      "driveHcp": -25.9834,
+      "approachHcp": -26.7682,
+      "chipHcp": -21.0692,
+      "sandHcp": -14.7577,
+      "puttHcp": -9.25203
+    },
+    {
+      "roundId": 18305562,
+      "userHcp": -19.2653,
+      "driveHcp": -28.2113,
+      "approachHcp": -26.8284,
+      "chipHcp": -18.9941,
+      "sandHcp": -15.3972,
+      "puttHcp": -9.38066
+    },
+    {
+      "roundId": 18183459,
+      "userHcp": -20.3262,
+      "driveHcp": -28.2113,
+      "approachHcp": -26.6023,
+      "chipHcp": -20.841,
+      "sandHcp": -16.4167,
+      "puttHcp": -11.6552
+    },
+    {
+      "roundId": 17948426,
+      "userHcp": -20.545,
+      "driveHcp": -28.0963,
+      "approachHcp": -27.2419,
+      "chipHcp": -24.323,
+      "sandHcp": -15.5435,
+      "puttHcp": -10.4759
+    },
+    {
+      "roundId": 17860804,
+      "userHcp": -21.533,
+      "driveHcp": -28.5082,
+      "approachHcp": -27.265,
+      "chipHcp": -23.4427,
+      "sandHcp": -17.0152,
+      "puttHcp": -13.2882
+    },
+    {
+      "roundId": 17668155,
+      "userHcp": -20.9969,
+      "driveHcp": -28.3982,
+      "approachHcp": -28.5478,
+      "chipHcp": -22.959,
+      "sandHcp": -14.9868,
+      "puttHcp": -11.021
+    },
+    {
+      "roundId": 17644272,
+      "userHcp": -22.1221,
+      "driveHcp": -29.7345,
+      "approachHcp": -28.4321,
+      "chipHcp": -22.3982,
+      "sandHcp": -11.4017,
+      "puttHcp": -12.6619
+    },
+    {
+      "roundId": 17268825,
+      "userHcp": -21.9546,
+      "driveHcp": -29.7088,
+      "approachHcp": -28.2799,
+      "chipHcp": -21.6601,
+      "sandHcp": -11.0806,
+      "puttHcp": -14.077
+    },
+    {
+      "roundId": 17262318,
+      "userHcp": -21.7337,
+      "driveHcp": -29.632,
+      "approachHcp": -27.9156,
+      "chipHcp": -20.0067,
+      "sandHcp": -13.9888,
+      "puttHcp": -16.9503
+    },
+    {
+      "roundId": 16641188,
+      "userHcp": -26.64,
+      "driveHcp": -30,
+      "approachHcp": -27.3556,
+      "chipHcp": -22.3407,
+      "sandHcp": -12.5152,
+      "puttHcp": -19.5067
+    },
+    {
+      "roundId": 16483694,
+      "userHcp": -25.5886,
+      "driveHcp": -27.5423,
+      "approachHcp": -27.1495,
+      "chipHcp": -22.4533,
+      "sandHcp": -12.7724,
+      "puttHcp": -19.1473
+    },
+    {
+      "roundId": 16375122,
+      "userHcp": -28.3548,
+      "driveHcp": -30,
+      "approachHcp": -28.9261,
+      "chipHcp": -20.4967,
+      "sandHcp": -8.30594,
+      "puttHcp": -22.4202
+    },
+    {
+      "roundId": 16266833,
+      "userHcp": -28.2657,
+      "driveHcp": -30,
+      "approachHcp": -28.7113,
+      "chipHcp": -18.5961,
+      "sandHcp": -3.96712,
+      "puttHcp": -20.9043
+    },
+    {
+      "roundId": 16162645,
+      "userHcp": -28.1322,
+      "driveHcp": -30,
+      "approachHcp": -28.3892,
+      "chipHcp": -17.5291,
+      "sandHcp": -3.49905,
+      "puttHcp": -18.3185
+    },
+    {
+      "roundId": 16054856,
+      "userHcp": -27.9096,
+      "driveHcp": -30,
+      "approachHcp": -27.8522,
+      "chipHcp": -13.3721,
+      "sandHcp": -4.6654,
+      "puttHcp": -19.514
+    }
+  ]
+}
