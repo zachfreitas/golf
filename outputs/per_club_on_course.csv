@@ -1,14 +1,14 @@
 Club,Make/Model,Smart Distance (yd),Longest (yd),Recent p80 (yd),n (last 12mo),Gap to next (yd)
-Driver,TaylorMade Qi10,218,253,212,104, 18  [WIDE]
-3 Wood,TaylorMade Qi10,200,229,190,33, 19  [WIDE]
-3 Hybrid,TaylorMade Qi10,180,227,170,37, 16
-Hybrid,TaylorMade Qi10,164,188,160,22, 13
-5 Iron,TaylorMade P∙770,151,160,145,23, 10
-6 Iron,TaylorMade P∙770,140,158,139,24, 10
-7 Iron,TaylorMade P∙770,130,144,121,21,  6
-8 Iron,TaylorMade P∙770,123,136,116,21, 15
-9 Iron,TaylorMade P∙770,107,133,108,15,  5  [TIGHT]
-Pitching Wedge,TaylorMade P∙770,102,127,106,12, 18  [WIDE]
-Wedge,TaylorMade MG4,83,126,52,118, 17
-Wedge,TaylorMade MG4,65,96,52,118, 18  [WIDE]
-Wedge,TaylorMade MG4,46,93,52,118,
+Driver,TaylorMade Qi10,219,253,210,134, 20  [WIDE]
+3 Wood,TaylorMade Qi10,198,229,183,43, 20  [WIDE]
+3 Hybrid,TaylorMade Qi10,178,227,168,46, 15
+4 Hybrid,TaylorMade Qi10,163,188,157,33, 12
+5 Iron,TaylorMade P∙770,151,160,149,30, 10
+6 Iron,TaylorMade P∙770,140,158,139,35,  9
+7 Iron,TaylorMade P∙770,131,144,125,31,  7
+8 Iron,TaylorMade P∙770,123,136,116,30, 16
+9 Iron,TaylorMade P∙770,107,133,107,17,  7
+Pitching Wedge,TaylorMade P∙770,99,127,101,24, 15
+52 Wedge,TaylorMade MG4,84,126,82,33, 19  [WIDE]
+56 Wedge,TaylorMade MG4,64,96,46,70, 17
+60 Wedge,TaylorMade MG4,46,93,36,82,

@@ -90,3 +90,4 @@ Diagnostic (30-round window): 14% zone-in-reg on par-4s, 21% on par-5s. Par-3s a
 - [x] Rolling handicap history rebuilt: puller snapshots tour_summary per sync; `scripts/archive_arccos_handicaps.py` copies to `data/arccos_archive/`
 - [x] Approach-miss diagnostics (§6 of Targeted Diagnostics): `green_miss_direction` + `approach_depth`; club choice +5.9 yd, strike −16.9 yd
 - [x] Puller: fixed `is_half_swing` ("F" was read as 1)
+- [x] Clubs split by Arccos clubType: puller writes `club_type`/`club_id` to shots.csv + clubs.csv; loader relabels (36 = 4 Hybrid, 49/53/56 = 52/56/60 Wedge); approach diagnostics rerun with wedges split

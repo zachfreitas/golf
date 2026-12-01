@@ -49,6 +49,11 @@ PULLER_CLUBTYPE = {
 # (display) and `shots_csv_label` (matching) from paired_bag when joining.
 CLUBTYPE_OVERRIDES = {
     35: "3 Hybrid",   # not in puller's map; observed in Qi10 Rescue 19°
+    36: "4 Hybrid",   # puller says generic "Hybrid"; Qi10 Rescue 22°
+    # The puller collapses every wedge to "Wedge". Arccos sends only clubType
+    # (no loft), so lofts come from data/bag_inventory.csv (TaylorMade MG4
+    # 52/56/60), matched by Smart Distance order 84 > 64 > 46 yd.
+    49: "52 Wedge", 53: "56 Wedge", 56: "60 Wedge",
 }
 
 
@@ -98,8 +103,9 @@ class ArccosData:
     def paired_labels(self) -> set[str]:
         """Set of shots.csv `club` labels for currently-paired clubs.
 
-        Uses `shots_csv_label` (the puller's mapping), not the user-friendly
-        `label` — because shots.csv was written with the puller's labels.
+        Uses `shots_csv_label`, which always matches `shots["club"]`: the
+        clubType display label when shots.csv has `club_type`, otherwise the
+        puller's label.
         """
         if self.paired_bag.empty or "shots_csv_label" not in self.paired_bag.columns:
             return set()
@@ -126,6 +132,17 @@ class ArccosData:
         if d.empty:
             return "(no parseable dates)"
         return f"{d.min().date()} to {d.max().date()}"
+
+
+def _relabel_from_club_type(df: pd.DataFrame) -> None:
+    """In place: `club` <- display label from `club_type`; keep the puller's
+    label in `club_puller`. No-op if the CSV predates the club_type column."""
+    if "club_type" not in df.columns or "club" not in df.columns:
+        return
+    ct = pd.to_numeric(df["club_type"], errors="coerce")
+    df["club_puller"] = df["club"]
+    df["club"] = [_display_label(int(t)) if pd.notna(t) else c
+                  for t, c in zip(ct, df["club_puller"])]
 
 
 def _read_csv(path: Path, **kwargs) -> pd.DataFrame:
@@ -369,6 +386,15 @@ def load_arccos(store: str | Path | None = None) -> ArccosData:
                 "sg_shot_approx"):
         if col in shots.columns:
             shots[col] = pd.to_numeric(shots[col], errors="coerce")
+
+    # The puller's `club` collapses clubTypes (every wedge -> "Wedge", hybrids
+    # -> "Hybrid"). When it also wrote `club_type`, relabel shots + clubs from
+    # it so every groupby("club") and shots_csv_label join sees distinct clubs.
+    if "club_type" in shots.columns:
+        _relabel_from_club_type(shots)
+        _relabel_from_club_type(clubs)
+        if "label" in paired_bag.columns:
+            paired_bag["shots_csv_label"] = paired_bag["label"]
 
     return ArccosData(rounds=rounds, holes=holes, shots=shots, clubs=clubs,
                       paired_bag=paired_bag, handicaps=handicaps,

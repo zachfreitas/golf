@@ -376,8 +376,9 @@ Two views of the same question:
 2. **Per-shot GPS.** Every approach's end point is projected onto the line
    from where it was hit to the pin. *Depth* = yards past (+) or short (−)
    of the pin; *lateral* = right (+) or left (−) of that line. Only shots
-   **going for the green** count: from ≥ 50 yd, with the pin within the
-   club's Smart Distance + 10 yd. That excludes layups.
+   **going for the green** count: from ≥ 50 yd, and either inside 100 yd or
+   with the pin within the club's Smart Distance + 10 yd. That excludes
+   layups.
 
 For each club, depth splits exactly into two parts:
 
@@ -465,8 +466,9 @@ plt.tight_layout(); plt.show()
   which is why misses get shorter (and more frequent) from 150+ yd.
 - **Medians include mishits**, which is the point: the plays-as number is
   what half your real approaches reach.
-- **Wedges** share one Arccos label across three clubs, so they only get a
-  depth figure, not a club-choice/strike split.
+- **Wedges** are split by Arccos clubType (52/56/60). Arccos sends no loft,
+  so the names come from `data/bag_inventory.csv`; see `CLUBTYPE_OVERRIDES`
+  in `arccos/loader.py`.
 """),
 ]
 

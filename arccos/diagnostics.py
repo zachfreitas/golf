@@ -148,8 +148,9 @@ def lie_penalty_matrix(data) -> pd.DataFrame:
     """Per-club Smart Distance by lie. Penalty = lie distance - fairway distance.
 
     Pulls from clubs.csv terrain columns, filtered to currently-paired clubs.
-    Wedges are disambiguated by smart_distance since they share the generic
-    'Wedge' label.
+    Clubs that share a label (only with an older clubs.csv lacking
+    `club_type`, where every wedge reads "Wedge") get their Smart Distance
+    appended so they stay distinguishable.
     """
     paired_ids = set(data.paired_bag["shots_csv_label"].dropna().tolist())
     c = data.clubs[data.clubs["club"].isin(paired_ids)].copy()
@@ -524,18 +525,20 @@ def green_miss_direction(data, recent_n: int = 10) -> pd.DataFrame:
 
 
 def approach_depth(data, min_start_yd: float = 50, reach_margin_yd: float = 10,
-                   min_shots: int = 10) -> dict:
+                   always_reach_yd: float = 100, min_shots: int = 10) -> dict:
     """Where approach shots finish relative to the pin, from shot GPS.
 
     depth_yd    past (+) or short (-) of the pin, along the start->pin line
     lateral_yd  right (+) or left (-) of that line
 
-    Keeps approaches from >= min_start_yd where the pin was within the club's
-    Smart Distance + reach_margin_yd (going for the green, not laying up).
+    Keeps approaches from >= min_start_yd that were going for the green, not
+    laying up: anything inside always_reach_yd, or beyond it with the pin
+    within the club's Smart Distance + reach_margin_yd.
     For clubs with a unique Smart Distance, depth splits exactly into
       club_choice = smart_distance - distance to pin
       strike      = distance travelled toward the pin - smart_distance
-    The three wedges share the "Wedge" label, so they get depth only.
+    Clubs that share a label get depth only. That only happens with an older
+    shots.csv that lacks `club_type` (all wedges then read as "Wedge").
     """
     s = data.shots_in_bag()
     s = s[(s["category_approx"] == "approach")
@@ -565,7 +568,9 @@ def approach_depth(data, min_start_yd: float = 50, reach_margin_yd: float = 10,
                  .set_index("shots_csv_label")["smart_distance_yd"])
     reach = bag.groupby("shots_csv_label")["smart_distance_yd"].max()
     candidates = s
-    s = s[s["start_dist_to_pin_yd"] <= s["club"].map(reach) + reach_margin_yd].copy()
+    start = s["start_dist_to_pin_yd"]
+    s = s[(start <= always_reach_yd)
+          | (start <= s["club"].map(reach) + reach_margin_yd)].copy()
 
     s["display_club"] = s["club"].map(labels).fillna(s["club"])
     s["smart_distance_yd"] = s["club"].map(unique_sd)

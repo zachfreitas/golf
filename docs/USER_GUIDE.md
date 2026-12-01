@@ -252,7 +252,17 @@ analysis.
    Arccos doesn't flag partial swings for this account, so use start
    distance (e.g. ≥ 50 yd) as the full-swing filter instead.
 
-If you ever `git pull` the upstream tool, reapply patches 1, 2, 4, 5, 6 & 7 or open a PR.
+8. **`shots.csv` collapses clubs** (fixed 2026-12-01). The puller's `CLUBTYPE`
+   map names every wedge (clubType 46/49/53/56) "Wedge" and every hybrid
+   (4/36/37) "Hybrid". It now also writes the raw `club_type` and `club_id`
+   per shot. The loader relabels from `club_type` (see below). Arccos sends
+   no loft anywhere in the API (the app uses an internal table), so lofts
+   come from `CLUBTYPE_OVERRIDES` in `arccos/loader.py`: 35 = 3 Hybrid,
+   36 = 4 Hybrid, 49/53/56 = 52/56/60 Wedge. Those are matched to
+   `data/bag_inventory.csv` and confirmed by Smart Distance order. **When
+   you change a club, add its clubType here.**
+
+If you ever `git pull` the upstream tool, reapply patches 1, 2, 4, 5, 6, 7 & 8 or open a PR.
 
 ### After every round
 
@@ -375,7 +385,9 @@ One row per shot. Key columns:
 |---|---|---|
 | `round_id`, `hole_id`, `shot_num` | int | Which shot in which hole in which round |
 | `date` | date | |
-| `club`, `club_category` | str | Puller's label per `CLUBTYPE` map. `"Hybrid"` is generic; unknown `clubType` values show as `"Club {N}"` (e.g. `"Club 35"` is your 3-hybrid). Use `arccos.loader.PULLER_CLUBTYPE` + `paired_bag.shots_csv_label` to translate reliably. |
+| `club`, `club_category` | str | In the CSV: the puller's label, which merges clubs (all wedges "Wedge", hybrids "Hybrid", 3H "Club 35"). **After `load_arccos()`**, `club` is relabeled from `club_type` ("52 Wedge", "4 Hybrid", "3 Hybrid", …) and always matches `paired_bag.shots_csv_label`. |
+| `club_type`, `club_id` | int | Raw Arccos ids (puller patch 8). `club_type` is the kind of club (49 = 52° wedge); `club_id` is the specific physical club, so a replaced driver gets a new id. |
+| `club_puller` | str | Loader-only: the puller's original `club` label, kept for traceability. |
 | `shot_distance_yd` | float | **TOTAL distance** the ball travelled (carry + bounce + roll). Not carry. For an iron, ~5-10 yd of this is roll. Don't compare it directly to a launch-monitor carry number. |
 | `start_dist_to_pin_yd`, `end_dist_to_pin_yd` | float | Pin distance before/after the shot |
 | `start_lat`, `start_lng`, `end_lat`, `end_lng` | float | GPS (only present if `--include-gps`) |
@@ -755,26 +767,31 @@ Functions: `green_miss_direction(data)` and `approach_depth(data)`.
   earlier, and per course.
 - **Per-shot GPS:** each approach's end point is projected onto the
   start→pin line, giving *depth* (+ long / − short of the pin) and
-  *lateral* (+ right / − left). Only approaches from ≥ 50 yd with the pin
-  within Smart Distance + 10 yd count, which excludes layups. Checked against
-  the Arccos counts: 67/9/13/11 % short/long/left/right from GPS vs
-  68/6/13/13 from Arccos.
+  *lateral* (+ right / − left). Only approaches going for the green count:
+  from ≥ 50 yd, and either inside 100 yd or with the pin within Smart
+  Distance + 10 yd. That excludes layups. Checked against the Arccos counts:
+  67/9/13/11 % short/long/left/right from GPS vs 68/6/13/13 from Arccos.
 - **Split per club:** depth = *club choice* (Smart Distance − yardage) +
-  *strike* (distance travelled − Smart Distance). Not available for wedges,
-  because three wedges share one Arccos label.
+  *strike* (distance travelled − Smart Distance). Wedges are split by
+  clubType (52/56/60). For wedges, a negative strike partly reflects
+  deliberate partial swings, so act on their depth figure.
 
-Current findings (63 rounds, 729 go-for-green approaches):
+Current findings (63 rounds, 718 go-for-green approaches):
 - 68% of missed greens are short and only 6% long; 74% short over the last
   10 rounds.
-- Median club choice **+5.9 yd** (you pick enough club by Smart Distance);
-  median strike **−16.9 yd** (approaches don't travel the Smart Distance).
-  Holds for any filter margin from +0 to +30 yd, and from the tee on par 3s
-  (−12 yd).
-- Plays-as yardages on approach: 5i 129, 6i 127, 7i 119, 8i 112, 9i 99,
-  PW 92, Hybrid 136, 3H 145. The 5i and 6i finish only 2 yd apart on course.
+- Median club choice **+5.4 yd** (you pick enough club by Smart Distance);
+  median strike **−14.1 yd** (approaches don't travel the Smart Distance).
+  Strike stays between −13.6 and −14.3 yd for any filter margin from +0 to
+  +30 yd, and it's −11 yd even from the tee on par 3s.
+- Plays-as yardages on approach: 3H 145, 4H 139, 5i 129, 6i 127, 7i 119,
+  8i 112, 9i 99, PW 92, 52° 67, 56° 56, 60° 51. The 5i and 6i finish only
+  2 yd apart on course.
+- **60° exception:** its short misses are club choice. You use it from about
+  50–63 yd, but its Smart Distance is 46 yd (club choice −10 yd), so
+  consider the 56° there.
 - **Action:** club approaches by the plays-as number, not Smart Distance.
-  The gap grows with distance: 63–64% of approaches inside 125 yd finish short,
-  rising to 83–87% from 150–200 yd.
+  The gap grows with distance: 64–65% of approaches inside 125 yd finish
+  short, rising to 83–87% from 150–200 yd.
 
 ### How to re-run
 
