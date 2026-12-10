@@ -1,18 +1,26 @@
 # Swing Thoughts — Phone Notes
 
-Plain text for pasting into iPhone Notes. Update after each lesson. Previous version (Lessons 1–2) was drafted 2026-10-26.
+Plain text for pasting into iPhone Notes. Update after each lesson. Previous versions: Lessons 1–2 (2026-10-26), Lessons 1–5 (2026-11-25).
 
 ```
 SWINGWORX — CURRENT FOCUS
-Max Allen · Lessons 1–5 · updated Nov 25, 2026
+Max Allen · Lessons 1–6 · updated Dec 9, 2026
 
 COURSE THOUGHT
-"Arm high · Plant left · Extend"
+"Plant left · Logo down · Extend"
 
-THE 3 PRIORITIES (Max, Lesson 5)
-1. Lead arm HIGH at the top
-2. Shift onto lead leg — upper body ahead of ball
-3. Arms EXTEND through — no chicken wing
+THE 2 FOCUS POINTS (Max, Lesson 6)
+1. Shift: fully planted on lead leg BEFORE contact
+   (hands release INTO the ball, not behind it)
+2. Lead hand: back of left hand / glove logo
+   toward the GROUND at impact → shaft leans forward
++ Arms extend out. Don't push or pull the club.
+
+HOLDING — KEEP, DON'T TINKER
+• Lead arm high at the top (above trail shoulder)
+• Club parallel to plane at top, returns to plane on the way down
+• Lag held into impact. No casting.
+• Lower body drives into the left heel
 
 WARM-UP / PRACTICE
 1. First 10–15 balls: short-finish drill, SLOW
@@ -21,8 +29,14 @@ WARM-UP / PRACTICE
 3. Change clubs every ~10 balls; first 2 with each club slow
 4. Before fast swings: rehearse the short finish over the ball
 
+GATE DRILL (toe strikes)
+• 2 tees just INSIDE the heel of the club (ball-to-feet side)
+• Swing out, away from them. Arms extend.
+• Feels like hitting off the heel. That's correct.
+• Best with 5i and long irons
+
 EVERY BALL
-1. Rehearse the top: lead arm HIGH, above trail shoulder (higher, not longer)
+1. Rehearse the top: lead arm HIGH (higher, not longer)
 2. Rehearse the finish: planted on lead leg, arms extended
 3. Hit it
 
@@ -33,27 +47,21 @@ SETUP
 • Hinge from hips till club touches ground, spine neutral
   Stand tall → club at waist, arms straight → hinge → balls of feet → soft knees
 
-BACKSWING
-• Lead arm high at the top. Change nothing else.
-
 DOWNSWING
 • Lead with the legs: slide onto lead leg first
-• Be generous: upper body AHEAD of the ball at contact
+• Upper body AHEAD of the ball at contact
 • Fully planted on lead leg, trail toe tips only (late = fat)
-• Hands DROP toward right hip — like setting down a dumbbell
-• Never pull or yank with the arms (= fat shots)
-• Shaft stays parallel to address plane, not steep (steep = toe hits)
-• Hands come back to where they started
-• Feel: inside, sweep it
+• Never pull or yank with the arms (= fat + toe)
+• Speed comes from the legs, not the hands and arms
 
 THROUGH THE BALL
-• Lead arm extended, upper arm on chest — no chicken wing
+• Glove logo toward the ground. Lead wrist flat or bowed, never cupped
+• Lead arm extended, upper arm on chest. No chicken wing.
 • Right arm doesn't push (pushes lead arm off chest → flip)
-• Lead wrist flat or slightly bowed — never cupped
 • Arms extend, don't fold
-• Drill: stop at a short finish
 
 ON THE COURSE
-• 5i lands flat and runs out. It won't stop on a green — play for roll.
-• Lesson yardages are range numbers. Don't re-club until Arccos confirms.
+• 5i lands flat and runs out. It won't stop on a green, so play for roll.
+• Lesson yardages (7i 140s, 5i 160–165, 4H up to 180) are range numbers.
+  Don't re-club until Arccos confirms.
 ```
