@@ -104,3 +104,14 @@ Diagnostic (30-round window): 14% zone-in-reg on par-4s, 21% on par-5s. Par-3s a
 - [x] Skipped the cheat sheet: no new GC3 sessions since 2026-07-01
 - [x] USER_GUIDE §11 approach-miss numbers and §12 L1 current read refreshed
 - 12-10 read: putting −9.0 SG (Broadie), the worst of the last 7 rounds. 42 putts, five 3-putts and one 4-putt. Two of them came from 10–13 ft (holes 3, 4); the rest from 26–58 ft. D3 10/18 (56%), blow-ups 6/18.
+
+## 2026-12-23 — Lesson 7 import + refresh
+- [x] Lesson 7 video copied to `Golf Lessons/Videos/` (gitignored), transcribed (whisper `base`), and the bay screen read; notes in `Golf Lessons/2026-12-23_lesson7_notes.md`
+- [x] Bay-screen layout re-decoded: **9 columns, not 8**. Col 0 = smash / dyn loft; row 2 col 2 = face-to-path; col 3 = AoA. Verified by the smash ratio, the 3D spin-loft identity, a D-plane spin-axis check and launch-dir geometry. Fixed mislabels in L4 "Ideal" and L6 (clips A + B); the L6 "toe gear effect" theory is withdrawn
+- [x] `data/lessons/trackman_bay_screen_readings.csv`: new `face_to_path_deg`, `dyn_loft_deg`, `curve_ft` columns, corrected rows, and 4 Lesson 7 rows
+- [x] Phone swing notes updated to Lessons 1–7 (logo right of target, push draw, wedge delofting)
+- [x] Arccos sync: no new rounds since 2026-12-10 (still 65 rounds / 3,881 shots), so notebooks and L1 Excel weren't rerun; no new handicap snapshot
+- [x] GHIN re-pull: index still 19.6 (rev 2026-12-11); the wrong "Lomas Santa Fe Country Club" post (diff 2.0, used, exceptional) is still there next to the corrected exec post
+- New finding: since lessons, 4H–9i approaches miss LEFT (median −5.3 yd vs −0.8 before; >10 yd right 7% vs 19%). 6i: median −8.2 yd, 0 of 11 right. This matches Max's L7 face-closure diagnosis.
+- [ ] Ask the user to delete the duplicate 12-10 GHIN post (Lomas Santa Fe CC, 72.4/130); re-pull after
+- [ ] After 3–4 more rounds: re-run the left/right approach split; check whether the 52° Smart Distance moves (+10 yd claim) and redo wedge gaps

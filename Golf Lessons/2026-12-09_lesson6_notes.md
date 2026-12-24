@@ -48,10 +48,12 @@ Transcript from whisper `base`, cleaned up where it misheard: "ladle shift" = la
 
 Max said these numbers "get a little diluted" by changes in clubhead speed or impact location, which is why those two are next.
 
+*Update 2026-12-23:* Max's Lesson 7 6-iron "150 range" was **carry** (I confirmed it). So he probably quotes carry, which makes the 5i "160–165" a best-strike carry rather than a total. Still worth confirming.
+
 **Don't re-club yet.** These are range numbers. Wait until Arccos shows them on the course (lessons-learned #6 below).
 
 ## TrackMan numbers on the screen behind me
-Same caveat as Lessons 3–5: each clip's screen shows the shot hit **just before** the recorded swing. It then blanks and starts refilling after impact. This session the screen was on the **impact-location view** (impact height, impact offset, dynamic lie), so strike location is readable for the first time on two shots. Labels follow the decoded 8-column layout. Static lie is from `data/bag_inventory.csv` (P770: 5i 61.5°, 6i 62.0°, 7i 62.5°).
+Same caveat as Lessons 3–5: each clip's screen shows the shot hit **just before** the recorded swing. It then blanks and starts refilling after impact. This session the screen was on the **impact-location view** (impact height, impact offset, dynamic lie), so strike location is readable for the first time on two shots. Labels follow the decoded layout. *(Corrected 2026-12-23: the layout has 9 columns, not 8. See `2026-12-23_lesson7_notes.md`. Two clip B labels and one clip A label below were fixed.)* Static lie is from `data/bag_inventory.csv` (P770: 5i 61.5°, 6i 62.0°, 7i 62.5°).
 
 All bay-screen readings from Lessons 3–6 are now in **`data/lessons/trackman_bay_screen_readings.csv`**. Sign conventions: `side_ft` + = right; `impact_offset_mm` + = toe, − = heel; `impact_height_mm` + = up. A `reading` of `recorded_swing_partial` means the swing in the clip itself, where only the first tiles filled in.
 
@@ -61,11 +63,11 @@ All bay-screen readings from Lessons 3–6 are now in **`data/lessons/trackman_b
 | Clip A recorded swing: 7i | — | **105.0** | — | **18.0°** | — | — | — | — | — | — | — | — | — |
 | Clip B screen: "6 Iron" (4:51 PM) | 72.2 | 70.5 | **0.98** | 17.0° | 20.0° | 2,702 | 20 ft | 23.4° | 71.5 | 108.1 | 19'11" L | **33 mm toe**, 8 mm up | **66.5°** (+4.5° upright) |
 
-- **Clip A screen shot:** launch dir +0.1°, spin axis 0.0°, curve 0, face −0.6°. Path and AoA are hidden behind my legs. It's a straight ball, but a 16 mm toe strike cost about 15 mph of ball speed.
+- **Clip A screen shot:** launch dir +0.1°, spin axis 0.0°, curve 0, AoA −0.6°. Path and face-to-path are hidden behind my legs. It's a straight ball, but a 16 mm toe strike cost about 15 mph of ball speed. *(Corrected 2026-12-23: the −0.6° was first labeled "face"; that tile is attack angle.)*
 - **Clip A recorded swing (the one Max is analyzing):** only ball speed and launch filled in before the clip ended. **105.0 mph is the fastest 7i ball speed I've seen in any lesson** (Lesson 3 After 99.4, Lesson 5 warm-up 96.9). At a good 1.33–1.38 smash, that implies **76–79 mph club speed**, against my usual 72.6–73.8. **Launch is 18.0°**, versus 21.5–22.4° on earlier 7i shots, so the club is delofted and Max's "better loft numbers" shows up in the data.
-- **Clip B screen shot (gate-drill start):** path +2.6°, AoA −6.6°*, face +1.8°*, spin axis **−16.3°**, curve 10 ft L, launch dir −2.6°. This is the toe strike Max describes ("you're hitting towards the toe"), and it's why the tees went in.
+- **Clip B screen shot (gate-drill start):** path +2.6°, **face-to-path −6.6°**, AoA +1.8°, spin axis **−16.3°**, curve 10 ft L, launch dir −2.6°. Face = path + face-to-path ≈ **−4.0°**. This is the toe strike Max describes ("you're hitting towards the toe"), and it's why the tees went in.
 
-\*Club data on a 33 mm toe hit looks unreliable. A +1.8° face doesn't fit a −2.6° start line, and AoA −6.6° plus spin loft 20.0° gives a dynamic loft of 13.4°, which is *below* the 17° launch. Use this shot for the strike data only.
+*Corrected 2026-12-23:* these were first read as "AoA −6.6°, face +1.8°", which made the shot look physically impossible, so it was written off as unreliable. Lesson 7's clearer screen showed the real tile order (col 2 = face-to-path, col 3 = AoA). With the right labels the shot checks out. A −4.0° face predicts a −2.7° start line (measured −2.6°). Face-to-path −6.6° at 20° spin loft predicts a spin axis of about −17° (measured −16.3°). Dynamic loft comes out near 21°, which fits the 17° launch.
 
 ## Links to my data
 - **Dynamic lie predicts toe strikes.** Here are all four lesson shots with both numbers. The more upright the shaft at impact, the further out on the toe and the worse the smash.
@@ -78,7 +80,7 @@ All bay-screen readings from Lessons 3–6 are now in **`data/lessons/trackman_b
   | L6 "6i" (clip B screen) | +4.5° | 33 mm toe | 0.98 |
 
   That's only 4 shots, but they rank perfectly. It fits Max's explanation in Lessons 4–6: when the arms pull in or fold (chicken wing), the club comes closer to the body and the hands ride up, so the ball meets the toe. The gate drill and "arms extend out" fix both at once. **The metric to watch: dynamic lie within about 1–2° of static.**
-- **Some of my "face closed" left curve may really be toe gear effect.** The brief's leak #2 (spin axis 7i 4° L → 5i 14° L, path ≈ 0) came from the GC3, which can't see the face or the strike. On the clip B shot, face-to-path was only about −0.8°, yet spin axis was −16.3°. The extra ~15° of hook spin is what a 33 mm toe strike does. **Test when I get a TrackMan export:** split spin axis by impact offset. If toe strikes carry most of the left axis, then centering the strike fixes direction too, and leak #2 is mostly leak #1.
+- ~~Some of my "face closed" left curve may really be toe gear effect.~~ **Withdrawn 2026-12-23.** This rested on a misread: face-to-path on the clip B shot was −6.6°, not −0.8°, and that alone explains the −16.3° spin axis. Lesson 7 then showed the same closed face on a *solid* 6i (smash 1.30, face-to-path −7.2°), and Max named face closure as the miss. Leak #2 is a real face-control problem. Gear effect may still add to it on toe hits. Splitting spin axis by impact offset in a TrackMan export is still a useful check, but it's no longer the main hypothesis.
 - **Toe contact is now the named leak.** Lesson 2 (chicken wing), Lesson 4 (steep shaft) and Lesson 6 (gate drill) all aim at the same problem. It's the toe half of the ~50% iron mishit rate. Heavy contact (the Lesson 4–5 problem) came up only as the reason to finish the shift before contact. Max didn't report heavy shots this session.
 - **Watch launch on the long irons.** The 7i launch fell to 18.0° while ball speed rose, which is fine on a 7i if spin holds up. My 5i already lands at only 25–33° (Lessons 3–4), so more delofting there could flatten it further unless ball speed rises with it. Same watch item as Lesson 5. See [[project-iron-launch-diagnosis]].
 - **Speed is showing up.** 105 mph 7i ball speed plus Max's "touching faster club head speeds" supports the Lesson 3 finding (5i 78 → 82 mph). This is still the driver open question: 5i at 82 implies a driver of about 95, against the 84.5 GC3 reading.

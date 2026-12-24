@@ -19,3 +19,15 @@
 **Issue:** I presented "Hybrid" as a club name and said the three wedges couldn't be told apart, because `shots.csv` labels them all "Wedge". The user corrected me: "Hybrid" is the 4H, and the app shows each wedge's loft. Every raw Arccos shot carries `clubType`/`clubId`; the puller's `CLUBTYPE` map was what collapsed them.
 
 **How to avoid:** When a label looks generic ("Hybrid", "Wedge", "Club N"), check the raw round JSON for `clubType`/`clubId` and cross-reference `data/bag_inventory.csv` before presenting results or claiming a data limitation. Arccos itself sends no loft, so names come from `CLUBTYPE_OVERRIDES` in `arccos/loader.py`.
+
+## 2026-12-23 — Verify bay-screen tile labels with physics, not position alone
+
+**Issue:** Lessons 3–6 read the TrackMan bay screen with an assumed 8-column layout. The screen actually has 9 columns: col 0 (smash / dynamic loft) is usually hidden behind the golfer's body. Without it, row 2 cols 2–3 were labeled "AoA, face" when they are really face-to-path and AoA. The Lesson 6 gate-drill shot then looked impossible, so it was dismissed as "unreliable data on a toe hit", and a "toe gear effect" theory was built on the wrong face-to-path. The Lesson 4 "face −3.6" was really AoA.
+
+**How to avoid:** Before using a decoded tile, check it against physics:
+- smash = ball speed / club speed
+- spin loft² ≈ (dyn loft − AoA)² + face-to-path²
+- D-plane: spin axis ≈ atan(tan(F2P) / tan(spin loft))
+- side ≈ carry · tan(launch dir) + curve
+
+Count columns from the rightmost tile (club speed / side) using the tile spacing, rather than from the left edge. When a reading "doesn't make physical sense", suspect the labels before the data.

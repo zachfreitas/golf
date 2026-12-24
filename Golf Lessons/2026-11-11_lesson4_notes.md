@@ -43,7 +43,8 @@ Same caveat as Lesson 3: each clip's screen shows the shot hit **just before** t
 
 - **Shot 1** is the heavy, pulled-arm miss Max describes: a 0.74 smash and a 32-yd carry. Path +4.8° in-to-out.
 - **Shot 2 strike:** **1 mm heel, 3 mm low** (center), dynamic lie **62.6°**.
-- **"Ideal" clip:** face **−3.6°** (closed to target), path −0.2°, spin axis −6.6° → a pull-draw that finishes about 14 yd left.
+- **"Ideal" clip:** path −0.2°, spin axis −6.6°, curve 10 ft L → a pull-draw that finishes about 14 yd left. Face is **about −3°** (closed to target), derived from the spin axis and the −3.0° start line.
+  - *Corrected 2026-12-23:* this line first said "face −3.6°". That tile is actually **attack angle (−3.6°)**; the screen never shows face angle directly. See the decoded layout in `2026-12-23_lesson7_notes.md`. The conclusion (closed face, pull-draw) doesn't change.
 
 ## Links to my data
 - **The TrackMan data in these two videos supports Max's steep-shaft → toe-strike claim** (only two shots, so treat it as a hint):

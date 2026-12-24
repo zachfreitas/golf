@@ -50,7 +50,7 @@ Same caveat as Lessons 3–4: each clip's screen shows the shot hit **just befor
 | Warm-up | 72.6 | 96.9 | 1.33 | 21.5° | 29.0° | −2.4° | 26.6° | 4,721 | 70 ft | 43.0° | 133.3 | 142.8 | 9'6" L |
 | Adjusted (prior shot) | **64.8** | 84.3 | 1.30 | 18.1° | 30.5° | −5.6° | 24.9° | 5,519 | 40 ft | 34.2° | 103.2 | 121.9 | 3'3" R |
 
-\*The AoA column label is inferred. The −2.4 matches my Lesson 3 7i AoA values (−2.0 to −2.2). The −5.6 can't be face angle: launch dir −1.4° plus an 11 ft right curve lands at exactly 3'3" R only if the face is near square. Dyn loft = spin loft + AoA.
+\*The AoA column label is inferred (*confirmed 2026-12-23*: the Lesson 7 screen shows this tile is attack angle, and the −4.2 tile is club path). The −2.4 matches my Lesson 3 7i AoA values (−2.0 to −2.2). The −5.6 can't be face angle: launch dir −1.4° plus an 11 ft right curve lands at exactly 3'3" R only if the face is near square. Dyn loft = spin loft + AoA.
 
 - **Adjusted shot (prior):** launch dir −1.4°, curve 11 ft R, path **−4.2° (out-to-in)**. That gives a start-left fade.
 - **The adjusted shot was a slow rehearsal swing** (64.8 mph, about 8 mph below normal), which matches Max's "slower pace" instruction. Don't read its 103-yd carry as a result.
