@@ -63,7 +63,7 @@ Diagnostic (30-round window): 14% zone-in-reg on par-4s, 21% on par-5s. Par-3s a
 - [ ] **"Zone-entry" 6i/7i drill — 10 balls to a 130-yd target.** Success = ends <20 yd wide of target. This is your zone-setting-approach shot after a driver on a 350-yd par-4.
 
 **Mindset (Robins' Key 2 — golfing mindset):**
-- [ ] **After any bad shot, drop one level.** If you were going for the green (Level 4), reset to "get inside 50" (Level 2). If that fails, "get inside 100" (Level 1). Kill the compounding — 32% blow-up rate is the price of chasing after a bad shot.
+- [ ] **After any bad shot, drop one level.** If you were going for the green (Level 4), reset to "get inside 50" (Level 2). If that fails, "get inside 100" (Level 1). Kill the compounding — 32% blow-up rate is the price of chasing after a bad shot. *(2026-12-10: the 30-round blow-up rate is now 36%. The two longest streaks of double-or-worse holes in 64 rounds, six each, came in the last two rounds: 11-21 holes 7–12 at Lakehouse, and 12-06 holes 12–17 at Oaks North, after a +7 front nine.)*
 - [ ] **Pre-round: pick one L1 metric to focus on for the whole round.** Zone-in-reg, or in-play %, or bogey-ceiling. Track manually on the scorecard. Trying to fix everything = fix nothing.
 
 ### Upstream / tooling
@@ -91,3 +91,16 @@ Diagnostic (30-round window): 14% zone-in-reg on par-4s, 21% on par-5s. Par-3s a
 - [x] Approach-miss diagnostics (§6 of Targeted Diagnostics): `green_miss_direction` + `approach_depth`; club choice +5.9 yd, strike −16.9 yd
 - [x] Puller: fixed `is_half_swing` ("F" was read as 1)
 - [x] Clubs split by Arccos clubType: puller writes `club_type`/`club_id` to shots.csv + clubs.csv; loader relabels (36 = 4 Hybrid, 49/53/56 = 52/56/60 Wedge); approach diagnostics rerun with wedges split
+
+## 2026-12-10 — Data refresh (64 rounds through 2026-12-06)
+- [x] Arccos sync: 1 new round (2026-12-06, Oaks North South/North, 84 on par 60), 3,805 shots total; handicap snapshot archived (Arccos HCP 16.4 → 14.7)
+- [x] Reran `forecast_club_distances.py` (Smart Distance moved ≤1 yd per club) and all four notebooks, with no errors; L1 Excel regenerated
+- [x] Skipped the cheat sheet: its inputs (`Book1.xlsx`, `bag_inventory.csv`) are unchanged, and there are no new GC3 sessions since 2026-07-01
+- [x] USER_GUIDE §11/§6 approach-miss numbers and §12 L1 current read refreshed
+
+## 2026-12-11 — Data refresh (65 rounds through 2026-12-10)
+- [x] Arccos sync: 1 new round (2026-12-10, Lomas Santa Fe Executive GC, 77 on par 56; 16 par 3s), 3,881 shots total; handicap snapshot archived (Arccos HCP 14.7 → 15.2)
+- [x] Reran `forecast_club_distances.py` and all four notebooks, with no errors; L1 Excel regenerated (31 sheets)
+- [x] Skipped the cheat sheet: no new GC3 sessions since 2026-07-01
+- [x] USER_GUIDE §11 approach-miss numbers and §12 L1 current read refreshed
+- 12-10 read: putting −9.0 SG (Broadie), the worst of the last 7 rounds. 42 putts, five 3-putts and one 4-putt. Two of them came from 10–13 ft (holes 3, 4); the rest from 26–58 ft. D3 10/18 (56%), blow-ups 6/18.

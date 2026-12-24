@@ -1,6 +1,28 @@
 {
   "handicaps": [
     {
+      "roundId": 30556042,
+      "userHcp": -15.1504,
+      "driveHcp": -27.0759,
+      "approachHcp": -28.0428,
+      "chipHcp": -17.4725,
+      "sandHcp": -7.06856,
+      "puttHcp": -14.7426,
+      "source": "tour_summary",
+      "snapshotAt": "2026-12-11T20:16:45+00:00"
+    },
+    {
+      "roundId": 30536255,
+      "userHcp": -14.6503,
+      "driveHcp": -25.7722,
+      "approachHcp": -27.8939,
+      "chipHcp": -16.5128,
+      "sandHcp": -8.42226,
+      "puttHcp": -14.2941,
+      "source": "tour_summary",
+      "snapshotAt": "2026-12-10T20:00:18+00:00"
+    },
+    {
       "roundId": 30429820,
       "userHcp": -16.3678,
       "driveHcp": -25.4325,

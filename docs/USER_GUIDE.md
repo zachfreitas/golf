@@ -776,22 +776,23 @@ Functions: `green_miss_direction(data)` and `approach_depth(data)`.
   clubType (52/56/60). For wedges, a negative strike partly reflects
   deliberate partial swings, so act on their depth figure.
 
-Current findings (63 rounds, 718 go-for-green approaches):
-- 68% of missed greens are short and only 6% long; 74% short over the last
+Current findings (65 rounds through 2026-12-10, 747 go-for-green approaches;
+refreshed 2026-12-11):
+- 68% of missed greens are short and only 6% long; 71% short over the last
   10 rounds.
-- Median club choice **+5.4 yd** (you pick enough club by Smart Distance);
-  median strike **−14.1 yd** (approaches don't travel the Smart Distance).
-  Strike stays between −13.6 and −14.3 yd for any filter margin from +0 to
+- Median club choice **+5.1 yd** (you pick enough club by Smart Distance);
+  median strike **−13.4 yd** (approaches don't travel the Smart Distance).
+  Strike stays between −13.2 and −13.5 yd for any filter margin from +0 to
   +30 yd, and it's −11 yd even from the tee on par 3s.
 - Plays-as yardages on approach: 3H 145, 4H 139, 5i 129, 6i 127, 7i 119,
-  8i 112, 9i 99, PW 92, 52° 67, 56° 56, 60° 51. The 5i and 6i finish only
+  8i 113, 9i 99, PW 92, 52° 67, 56° 56, 60° 51. The 5i and 6i finish only
   2 yd apart on course.
-- **60° exception:** its short misses are club choice. You use it from about
-  50–63 yd, but its Smart Distance is 46 yd (club choice −10 yd), so
-  consider the 56° there.
+- **60° exception:** its short misses are club choice. The middle half of
+  its uses are from 53–62 yd, but its Smart Distance is 46 yd (club choice
+  −10 yd), so consider the 56° there.
 - **Action:** club approaches by the plays-as number, not Smart Distance.
-  The gap grows with distance: 64–65% of approaches inside 125 yd finish
-  short, rising to 83–87% from 150–200 yd.
+  The gap grows with distance: 64% of approaches inside 125 yd finish
+  short, rising to 82–88% from 150–200 yd.
 
 ### How to re-run
 
@@ -887,29 +888,36 @@ setup cell) controls the lookback window. Sections:
 8. **Excel export** — writes `outputs/scoring_method_L1.xlsx` as a byproduct
    of running the notebook.
 
-### Current read (30-round window: 2024-05-25 to 2026-06-26, 324 holes)
+### Current read (30-round window: 2025-05-14 to 2026-12-10, 322 holes; refreshed 2026-12-11)
 
-| Metric | Value |
-|---|---:|
-| In-play % | 88% |
-| Zone reached in reg | 34% |
-| **Down-in-3 rate** | **69%** |
-| Bogey-ceiling met | 61% |
-| Blow-ups (dbl+) | 32% |
-| Actual vs Robins ceiling | 1643 vs 1419 |
+| Metric | Value | Window ending 2026-06-26 |
+|---|---:|---:|
+| In-play % | 89% | 88% |
+| Zone reached in reg | 43% | 34% |
+| **Down-in-3 rate** | **67%** | **69%** |
+| Bogey-ceiling met | 57% | 61% |
+| Blow-ups (dbl+) | 36% | 32% |
+| Actual vs Robins ceiling | 1610 vs 1362 (248 available, 8.3/round) | 1643 vs 1419 |
+
+The overall zone-in-reg rise comes from course mix, not skill: the seven
+Oaks North / Lakehouse / Lomas Santa Fe rounds since 2026-10-17 are par-3
+heavy (68 of 105 holes). The 2026-12-10 round at Lomas Santa Fe Executive
+had 16 par 3s out of 18 holes, and four of them were under 100 yd. Per par
+it's flat or worse: par 4s held at 14%, and par 5s fell from 21% to 12%.
 
 **Where the leak is:**
 
 | Par | Zone-in-reg % | Avg hole len | Interpretation |
 |---|---:|---:|---|
-| 3 | 95% | 147 yd | Fine — tee shots either start in or near zone |
-| 4 | 14% | 324 yd | **Primary leak** |
-| 5 | 21% | 473 yd | Secondary leak |
+| 3 | 94% | 145 yd | Fine — tee shots either start in or near zone |
+| 4 | 14% | 317 yd | **Primary leak** |
+| 5 | 12% | 470 yd | Secondary leak |
 
-The math on par-4s: with driver Smart Distance 217 yd, an average 324-yd
-par-4 leaves 107 yd out after a flushed drive — just outside the 100-yd
-zone line. Reaching zone-in-reg on par-4s requires either (a) a driver that
-carries with a favorable bounce/roll into the zone or (b) a longer hitter.
+The math on par-4s: with driver Smart Distance 218 yd, an average 317-yd
+par-4 leaves 99 yd out after a flushed drive — right on the zone line, so
+anything less than a flush misses it. Reaching zone-in-reg on par-4s requires
+either (a) a driver that carries with a favorable bounce/roll into the zone
+or (b) a longer hitter.
 At current bag capability, the on-course rule is: **accept the bogey-
 ceiling target (2 strokes to zone) on par-4 > 320 yd, and prioritize
 in-play over distance.**
